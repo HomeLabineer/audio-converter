@@ -16,14 +16,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import audio_converter as ac
 
 
+def ffmpeg(*arguments: str) -> None:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *arguments], check=True)
+
+
 def sound(path: Path, title: str = "", seconds: float = 2, cover: bool = False) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    command = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"sine=440:d={seconds}"]
-    if cover:
-        command += ["-f", "lavfi", "-i", "color=red:s=64x64:d=0.1", "-map", "0", "-map", "1", "-frames:v", "1", "-disposition:v", "attached_pic"]
-    if title:
-        command += ["-metadata", f"title={title}"]
-    subprocess.run([*command, str(path)], check=True)
+    tags = ["-metadata", f"title={title}"] if title else []
+    if not cover:
+        ffmpeg("-f", "lavfi", "-i", f"sine=440:d={seconds}", *tags, str(path))
+        return path
+    # In steps: some ffmpeg versions stop the sound as soon as the one picture is written
+    plain, picture = path.with_name(f"plain-{path.name}"), path.with_name(f"{path.stem}.png")
+    ffmpeg("-f", "lavfi", "-i", f"sine=440:d={seconds}", *tags, str(plain))
+    ffmpeg("-f", "lavfi", "-i", "color=red:s=64x64:d=0.1", "-frames:v", "1", str(picture))
+    ffmpeg("-i", str(plain), "-i", str(picture), "-map", "0", "-map", "1", "-c", "copy", "-disposition:v", "attached_pic", str(path))
+    plain.unlink()
+    picture.unlink()
     return path
 
 
@@ -228,10 +237,6 @@ def test_missing_folder_or_ffmpeg(music: Path, monkeypatch: pytest.MonkeyPatch, 
     with pytest.raises(SystemExit):
         convert(music)
     assert "Install ffmpeg first" in capsys.readouterr().err
-
-
-def ffmpeg(*arguments: str) -> None:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *arguments], check=True)
 
 
 @pytest.mark.parametrize(("make", "output", "reason"), [
