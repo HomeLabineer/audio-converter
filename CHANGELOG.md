@@ -2,7 +2,7 @@
 
 Every version lists what was **added**, **changed**, **fixed** or **removed**.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-28)
 
 Earlier versions crashed on every normal run. Please update.
 

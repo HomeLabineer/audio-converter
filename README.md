@@ -61,14 +61,14 @@ At the end you see how many files were converted, skipped, failed, or need a loo
 ## Good to know
 
 - **Try it with `none` or `move` first.** `remove` really deletes the originals.
-- **An original stays** if ffmpeg found a problem in it, if the new file isn't the same length, or if something in it couldn't come along, such as a second picture, a second audio track or surround sound. The log says which ones to check.
+- **An original stays** if ffmpeg found a problem in it, if the new file isn't the same length, or if something in it couldn't come along, such as a second picture, a second audio track or surround sound. The log says which ones to check. Some MP3 and `.aac` files don't say how long they are. If one of those is cut off, the script can't tell.
 - **Songs that are still being copied or downloaded:** wait until they're done before you use `remove` or `move`.
 - **Moved originals keep their folders,** so two albums can both have an `01.wma`. `original_locations.txt` lists where each one came from and where it went. A folder with that file in it is never converted.
 - **Two files with the same name** in one folder, such as `song.wma` and `song.flac`, become `song (wma).mp3` and `song (flac).mp3`.
 - **Quality can't go up.** A 128k file saved as 320k is bigger, not better. Going from one lossy format to another always loses a little.
 - **FLAC and ALAC lose nothing** from normal 16-bit and 24-bit music. **WAV and AIFF are written as 16-bit,** so a 24-bit original loses some detail there.
 - **Album art** is kept in mp3, flac, m4a, alac and aiff. The other formats lose it.
-- **Some formats hold fewer tags.** wav only keeps the basics, m4a and alac drop unusual ones, and plain `.aac` files hold none. Their length is also a guess, so good `.aac` files can end up under "to check". Use m4a instead.
+- **Some formats hold fewer tags.** wav only keeps the basics, m4a and alac drop unusual ones, and plain `.aac` files hold none. Use m4a instead.
 
 ## Help
 

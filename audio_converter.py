@@ -15,6 +15,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -142,8 +143,15 @@ def run(command: list[str]) -> subprocess.CompletedProcess[str]:
                           start_new_session=True, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
 
 
+def measure(path: Path) -> float | None:
+    """The real length, by playing the whole file at full speed."""
+    done = run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", "0:a:0", "-f", "null", "-progress", "pipe:1", "-"])
+    found = re.findall(r"^out_time_us=(\d+)", done.stdout, re.M)
+    return int(found[-1]) / 1_000_000 if found else None
+
+
 def probe(path: Path) -> Probe:
-    done = run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,channels:stream_disposition=attached_pic",
+    done = run(["ffprobe", "-v", "warning", "-show_entries", "format=duration:stream=codec_type,channels:stream_disposition=attached_pic",
                 "-of", "json", str(path)])
     try:
         data = json.loads(done.stdout or "{}")
@@ -153,6 +161,8 @@ def probe(path: Path) -> Probe:
         seconds = float(data["format"]["duration"])
     except (KeyError, TypeError, ValueError):
         seconds = None
+    if "Estimating duration" in done.stderr:  # many MP3 and all .aac files don't say how long they are
+        seconds = measure(path)
     streams = data.get("streams", [])
     audio = [s for s in streams if s.get("codec_type") == "audio"]
     covers = sum(1 for s in streams if s.get("codec_type") == "video" and s.get("disposition", {}).get("attached_pic"))

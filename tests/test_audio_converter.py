@@ -357,3 +357,12 @@ def test_ctrl_c_finishes_what_it_started(music: Path) -> None:
     assert len(left) == 6 and len({n.split(".")[0] for n in left}) == 6  # every song once: the original or its new file
     assert any(n.endswith(".flac") for n in left)
     assert all(has_cover(music / n) for n in left)
+
+
+def test_files_that_dont_say_how_long_they_are(music: Path) -> None:
+    # Loud, then silent: the length ffprobe guesses from the first part is far off
+    ffmpeg("-f", "lavfi", "-i", "anoisesrc=d=20", "-f", "lavfi", "-i", "anullsrc=d=100", "-filter_complex", "[0][1]concat=n=2:v=0:a=1",
+           "-t", "120", "-q:a", "2", "-write_xing", "0", str(music / "s.mp3"))
+    assert abs(float(info(music / "s.mp3")["format"]["duration"]) - 120) > 10
+    assert convert(music, "-i", "mp3", "-o", "aac", "-a", "remove") == 0
+    assert names(music) == ["s.aac"]
