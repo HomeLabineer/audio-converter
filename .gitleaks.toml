@@ -1,0 +1,11 @@
+# Gitleaks configuration
+# https://github.com/gitleaks/gitleaks
+
+[extend]
+useDefault = true
+
+# Ignore placeholder/example values that aren't real secrets
+[allowlist]
+regexes = [
+  '''(?i)(password|secret|token)\s*[=:]\s*["']?(example|changeme|placeholder|REPLACE_ME|yourpassword|your-?password|xxx+|test|demo)["']?''',
+]
